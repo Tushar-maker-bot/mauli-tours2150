@@ -504,8 +504,37 @@ Return to Pune"
         required
       >
 
+      <div class="grid" style="margin-top:12px;">
+        <div>
+          <label>Advance Payment (Rs.)</label>
+          <input
+            id="advance"
+            type="number"
+            min="0"
+            placeholder="Enter agreed advance"
+          >
+        </div>
+        <div>
+          <label>Remaining Balance (Rs.)</label>
+          <input
+            id="balance"
+            type="number"
+            min="0"
+            placeholder="Auto-calculated"
+            readonly
+          >
+        </div>
+        <div class="full">
+          <label>Balance Payment Due</label>
+          <input
+            id="balanceDue"
+            placeholder="e.g. Before travel / On the day of travel"
+          >
+        </div>
+      </div>
+
       <p class="note">
-        Full payment is required at the time of booking confirmation.
+        Only the agreed advance payment is required to confirm the booking. The remaining balance can be paid by the due date mentioned above. Full payment is not required at the time of booking.
       </p>
 
     </div>
@@ -578,7 +607,7 @@ Extra Activities"
 
       <p class="note">
 
-        1. Booking is confirmed after receipt of the full package payment.
+        1. Booking is confirmed after receipt of the agreed advance payment. Full package payment is not required at the time of booking.
 
         <br><br>
 
@@ -606,7 +635,7 @@ Extra Activities"
 
         <br><br>
 
-        8. By making the full payment, the customer confirms acceptance of the package details, payment terms and these Terms & Conditions.
+        8. By paying the agreed advance amount, the customer confirms acceptance of the package details, payment terms and these Terms & Conditions.
 
       </p>
 
@@ -1436,6 +1465,9 @@ $('saveDraft')
 
       'itinerary',
       'price',
+      'advance',
+      'balance',
+      'balanceDue',
 
       'inclusions',
       'exclusions',
@@ -1524,6 +1556,20 @@ $('loadDraft')
   }
 );
 
+
+
+/* =====================================================
+   ADVANCE / BALANCE CALCULATION
+===================================================== */
+
+function updateBalance(){
+  const total = Number(val('price') || 0);
+  const advance = Number(val('advance') || 0);
+  $('balance').value = Math.max(total - advance, 0);
+}
+
+$('price').addEventListener('input', updateBalance);
+$('advance').addEventListener('input', updateBalance);
 
 
 /* =====================================================
@@ -2086,15 +2132,12 @@ $('quotationForm')
       y + 14
     );
 
-
     doc.setFont(
       'helvetica',
       'normal'
     );
 
-
     doc.setFontSize(8);
-
 
     doc.setTextColor(
       91,
@@ -2102,13 +2145,29 @@ $('quotationForm')
       103
     );
 
+    const advanceAmount = Number(val('advance') || 0);
+    const totalAmount = Number(val('price') || 0);
+    const balanceAmount = Math.max(totalAmount - advanceAmount, 0);
 
     doc.text(
-      'Full payment required at booking',
+      'Advance to confirm: ' + money(advanceAmount),
       110,
-      y + 11
+      y + 7
     );
 
+    doc.text(
+      'Remaining balance: ' + money(balanceAmount),
+      110,
+      y + 12
+    );
+
+    if(val('balanceDue')){
+      doc.text(
+        'Balance due: ' + val('balanceDue'),
+        110,
+        y + 17
+      );
+    }
 
     y += 31;
 
@@ -2245,7 +2304,7 @@ $('quotationForm')
 
     const terms = [
 
-      '1. Booking is confirmed after receipt of the full package payment.',
+      '1. Booking is confirmed after receipt of the agreed advance payment. Full package payment is not required at the time of booking.',
 
       '2. Package inclusions and exclusions are as stated in this quotation.',
 
@@ -2259,7 +2318,7 @@ $('quotationForm')
 
       '7. Hotel category, room type and meal plan will be as specified in the quotation.',
 
-      '8. By making the full payment, the customer confirms acceptance of the package details, payment terms and these Terms & Conditions.'
+      '8. By paying the agreed advance amount, the customer confirms acceptance of the package details, payment terms and these Terms & Conditions.'
 
     ];
 
