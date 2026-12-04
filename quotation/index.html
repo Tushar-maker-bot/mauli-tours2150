@@ -504,37 +504,18 @@ Return to Pune"
         required
       >
 
-      <div class="grid" style="margin-top:12px;">
-        <div>
-          <label>Advance Payment (Rs.)</label>
-          <input
-            id="advance"
-            type="number"
-            min="0"
-            placeholder="Enter agreed advance"
-          >
-        </div>
-        <div>
-          <label>Remaining Balance (Rs.)</label>
-          <input
-            id="balance"
-            type="number"
-            min="0"
-            placeholder="Auto-calculated"
-            readonly
-          >
-        </div>
-        <div class="full">
-          <label>Balance Payment Due</label>
-          <input
-            id="balanceDue"
-            placeholder="e.g. Before travel / On the day of travel"
-          >
-        </div>
+      <div style="margin-top:12px;">
+        <label>Advance Payment (Rs.)</label>
+        <input
+          id="advance"
+          type="number"
+          min="0"
+          placeholder="Enter agreed advance"
+        >
       </div>
 
       <p class="note">
-        Only the agreed advance payment is required to confirm the booking. The remaining balance can be paid by the due date mentioned above. Full payment is not required at the time of booking.
+        Only the agreed advance payment is required to confirm the booking. Any remaining amount can be paid as agreed. Full payment is not required at the time of booking.
       </p>
 
     </div>
@@ -643,7 +624,7 @@ Extra Activities"
 
         <br><br>
 
-        10. The remaining balance should be paid Before travel / On the day of travel .
+        10. Any remaining amount, if applicable, should be paid as mutually agreed before or during the trip.
 
       </p>
 
@@ -1567,20 +1548,6 @@ $('loadDraft')
 
 
 /* =====================================================
-   ADVANCE / BALANCE CALCULATION
-===================================================== */
-
-function updateBalance(){
-  const total = Number(val('price') || 0);
-  const advance = Number(val('advance') || 0);
-  $('balance').value = Math.max(total - advance, 0);
-}
-
-$('price').addEventListener('input', updateBalance);
-$('advance').addEventListener('input', updateBalance);
-
-
-/* =====================================================
    GENERATE PDF
 ===================================================== */
 
@@ -2094,7 +2061,7 @@ $('quotationForm')
       15,
       y - 4,
       180,
-      25,
+      22,
       3,
       3,
       'F'
@@ -2155,29 +2122,23 @@ $('quotationForm')
 
     const advanceAmount = Number(val('advance') || 0);
     const totalAmount = Number(val('price') || 0);
-    const balanceAmount = Math.max(totalAmount - advanceAmount, 0);
 
     doc.text(
-      'Advance to confirm: ' + money(advanceAmount),
+      'ADVANCE PAYMENT',
       110,
       y + 7
     );
 
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(24, 51, 42);
     doc.text(
-      'Remaining balance: ' + money(balanceAmount),
+      money(advanceAmount),
       110,
-      y + 12
+      y + 14
     );
 
-    if(val('balanceDue')){
-      doc.text(
-        'Balance due: ' + val('balanceDue'),
-        110,
-        y + 17
-      );
-    }
-
-    y += 31;
+    y += 28;
 
 
 
@@ -2314,7 +2275,7 @@ $('quotationForm')
 
       '1. Booking is confirmed after receipt of the agreed advance payment. Full package payment is not required at the time of booking.',
       
-      '2. Advance payment is not refundabl.',
+      '2. Advance payment is non-refundable.',
 
       '3. Package inclusions and exclusions are as stated in this quotation.',
 
@@ -2328,9 +2289,9 @@ $('quotationForm')
 
       '8. Hotel category, room type and meal plan will be as specified in the quotation.',
 
-      '9. By paying the agreed advance amount, the customer confirms acceptance of the package details, payment terms and these Terms & Conditions.'
+      '9. By paying the agreed advance amount, the customer confirms acceptance of the package details, payment terms and these Terms & Conditions.',
 
-       '10. The remaining balance should be paid Before travel / On the day of travel.',
+       '10. Any remaining amount, if applicable, should be paid as mutually agreed before or during the trip.',
 
     ];
 
